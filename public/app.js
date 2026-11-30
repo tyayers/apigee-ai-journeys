@@ -31,6 +31,8 @@ const el = {
   topbarBrandLink: document.getElementById("topbar-brand-link"),
   openNewTabLink: document.getElementById("open-new-tab-link"),
   themeToggleBtn: document.getElementById("theme-toggle-btn"),
+  userMenuBtn: document.getElementById("user-menu-btn"),
+  userMenu: document.getElementById("user-menu"),
   topbarUserEmail: document.getElementById("topbar-user-email"),
   logoutBtn: document.getElementById("logout-btn"),
   metricCpuPill: document.getElementById("metric-cpu-pill"),
@@ -42,6 +44,17 @@ const el = {
   closeLinksDialogBtn: document.getElementById("close-links-dialog-btn"),
   linksGrid: document.getElementById("links-grid"),
   linksEmptyNote: document.getElementById("links-empty-note"),
+  deleteAccountBtn: document.getElementById("delete-account-btn"),
+  menuDeleteAccountBtn: document.getElementById("menu-delete-account-btn"),
+  drawerDeleteAccountBtn: document.getElementById("drawer-delete-account-btn"),
+  deleteAccountDialog: document.getElementById("delete-account-dialog"),
+  closeDeleteAccountDialogBtn: document.getElementById("close-delete-account-dialog-btn"),
+  deleteAccountDialogTitle: document.getElementById("delete-account-dialog-title"),
+  deleteAccountConfirmView: document.getElementById("delete-account-confirm-view"),
+  deleteAccountDoneView: document.getElementById("delete-account-done-view"),
+  cancelDeleteAccountBtn: document.getElementById("cancel-delete-account-btn"),
+  confirmDeleteAccountBtn: document.getElementById("confirm-delete-account-btn"),
+  doneDeleteAccountBtn: document.getElementById("done-delete-account-btn"),
 
   rdpStatusDot: document.getElementById("rdp-status-dot"),
   rdpStatusText: document.getElementById("rdp-status-text"),
@@ -229,6 +242,12 @@ function setMoreMenuOpen(open) {
   if (!el.topbarMoreMenu || !el.topbarMoreBtn) return;
   el.topbarMoreMenu.hidden = !open;
   el.topbarMoreBtn.setAttribute("aria-expanded", String(open));
+}
+
+function setUserMenuOpen(open) {
+  if (!el.userMenu || !el.userMenuBtn) return;
+  el.userMenu.hidden = !open;
+  el.userMenuBtn.setAttribute("aria-expanded", String(open));
 }
 
 function setStandaloneDrawerOpen(open) {
@@ -529,6 +548,7 @@ async function bootstrap() {
   setupThemeToggle();
   installDialogLightDismissFallback(el.clipboardDialog);
   installDialogLightDismissFallback(el.linksDialog);
+  installDialogLightDismissFallback(el.deleteAccountDialog);
 
   if (state.isStandaloneTab) {
     el.userSelectForm.action = "/desktop";
@@ -560,7 +580,14 @@ async function bootstrap() {
 
   el.topbarMoreBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
+    setUserMenuOpen(false);
     setMoreMenuOpen(el.topbarMoreMenu.hidden);
+  });
+
+  el.userMenuBtn?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setMoreMenuOpen(false);
+    setUserMenuOpen(el.userMenu.hidden);
   });
 
   el.standaloneDrawerToggle?.addEventListener("click", (event) => {
@@ -578,6 +605,11 @@ async function bootstrap() {
         setMoreMenuOpen(false);
       }
     }
+    if (el.userMenu && !el.userMenu.hidden) {
+      if (!el.userMenu.contains(event.target) && !el.userMenuBtn?.contains(event.target)) {
+        setUserMenuOpen(false);
+      }
+    }
     if (el.standaloneDrawer && !el.standaloneDrawer.hidden) {
       if (
         !el.standaloneDrawer.contains(event.target) &&
@@ -591,6 +623,7 @@ async function bootstrap() {
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     if (el.topbarMoreMenu && !el.topbarMoreMenu.hidden) setMoreMenuOpen(false);
+    if (el.userMenu && !el.userMenu.hidden) setUserMenuOpen(false);
     if (el.standaloneDrawer && !el.standaloneDrawer.hidden) setStandaloneDrawerOpen(false);
   });
 
@@ -607,6 +640,7 @@ async function bootstrap() {
 
   const handleDisconnect = () => {
     setMoreMenuOpen(false);
+    setUserMenuOpen(false);
     setStandaloneDrawerOpen(false);
     state.viewer?.disconnect();
     if (state.keepSessionsRunning) {
@@ -693,6 +727,32 @@ async function bootstrap() {
   }
 
   el.closeLinksDialogBtn?.addEventListener("click", () => el.linksDialog?.close());
+
+  // Delete Account modal (confirmation + placeholder completion message)
+  const handleOpenDeleteAccount = () => {
+    setMoreMenuOpen(false);
+    setUserMenuOpen(false);
+    setStandaloneDrawerOpen(false);
+    if (el.deleteAccountDialogTitle) el.deleteAccountDialogTitle.textContent = "Delete Account";
+    if (el.deleteAccountConfirmView) el.deleteAccountConfirmView.hidden = false;
+    if (el.deleteAccountDoneView) el.deleteAccountDoneView.hidden = true;
+    el.deleteAccountDialog?.showModal();
+  };
+
+  for (const btn of [el.deleteAccountBtn, el.menuDeleteAccountBtn, el.drawerDeleteAccountBtn]) {
+    btn?.addEventListener("click", handleOpenDeleteAccount);
+  }
+
+  for (const btn of [el.closeDeleteAccountDialogBtn, el.cancelDeleteAccountBtn, el.doneDeleteAccountBtn]) {
+    btn?.addEventListener("click", () => el.deleteAccountDialog?.close());
+  }
+
+  el.confirmDeleteAccountBtn?.addEventListener("click", () => {
+    // Placeholder: backend account deletion will be wired up here in the future.
+    if (el.deleteAccountDialogTitle) el.deleteAccountDialogTitle.textContent = "Account Deleted";
+    if (el.deleteAccountConfirmView) el.deleteAccountConfirmView.hidden = true;
+    if (el.deleteAccountDoneView) el.deleteAccountDoneView.hidden = false;
+  });
 
   // Clipboard modal
   const handleOpenClipboard = () => {
