@@ -1,0 +1,14 @@
+# Links shown in the header Links dialog, grouped by category.
+# Copy this file (e.g. to links.yaml) and point LINKS_FILE in .env to it.
+
+Apigee Console:
+  - name: Apigee Proxies
+    url: https://console.cloud.google.com/apigee/proxies
+  - name: Apigee Analytics
+    url: https://console.cloud.google.com/apigee/analytics/overview
+  - name: Apigee Monitoring
+    url: https://console.cloud.google.com/apigee/monitoring
+
+API Hub:
+  - name: Apigee Hub Catalog
+    url: https://console.cloud.google.com/apigee/apihub/catalog

@@ -914,19 +914,22 @@ input:invalid:user-invalid {
 }
 
 .links-sections {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 1.5rem;
+  align-items: start;
 }
 
 .links-section {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
+  gap: 0.5rem;
+  min-width: 0;
 }
 
 .links-section-title {
   margin: 0;
+  padding-inline: 0.25rem;
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -935,67 +938,61 @@ input:invalid:user-invalid {
 }
 
 .links-section-box {
-  padding: 1rem;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface);
+  overflow: clip;
 }
 
-.links-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 0.875rem;
-  align-content: start;
+.links-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.links-grid-item {
-  display: flex;
+.links-list-item + .links-list-item {
+  border-top: 1px solid var(--border);
 }
 
-.link-card {
+.link-row {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 1.15rem 1.25rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--elevated);
+  gap: 1rem;
+  padding: 0.9rem 1.15rem;
   color: var(--text-primary);
   text-decoration: none;
-  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
-.link-card:hover {
-  border-color: var(--accent, #2563eb);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+.link-row:hover {
+  background: var(--hover-bg);
 }
 
-.link-card-top {
+.link-row:focus-visible {
+  outline: 2px solid var(--accent-bg);
+  outline-offset: -2px;
+}
+
+.link-row-info {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
 }
 
-.link-card-title {
-  font-size: 1rem;
+.link-row-title {
+  font-size: 0.95rem;
   font-weight: 600;
   line-height: 1.35;
 }
 
-.link-card-icon {
+.link-row-icon {
   flex-shrink: 0;
   color: var(--text-secondary);
-  margin-top: 0.15rem;
 }
 
-.link-card-url {
+.link-row-url {
   font-size: 0.78rem;
   color: var(--text-secondary);
   word-break: break-all;

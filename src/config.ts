@@ -1,5 +1,12 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
+
+export interface LinkConfig {
+  name: string;
+  url: string;
+  category?: string;
+}
 
 export interface AppConfig {
   port: number;
@@ -23,7 +30,8 @@ export interface AppConfig {
   portalHost: string | null;
   portalAdminClientId: string | null;
   portalAdminClientSecret: string | null;
-  links: Array<{ name: string; url: string; category?: string }>;
+  links: LinkConfig[];
+  linksFile: string | null;
   usersFile: string;
   dataDir: string;
   configDir: string;
@@ -41,31 +49,65 @@ function parsePort(value: string | undefined, fallback: number): number {
   return Number.isInteger(n) && n > 0 && n <= 65535 ? n : fallback;
 }
 
-function parseLinks(value: string | undefined): Array<{ name: string; url: string; category?: string }> {
+function normalizeLinkItems(items: unknown[], defaultCategory?: string): LinkConfig[] {
+  return items
+    .filter(
+      (item): item is { name: string; url: string; category?: unknown } =>
+        Boolean(item) &&
+        typeof item === "object" &&
+        typeof (item as { name?: unknown }).name === "string" &&
+        (item as { name: string }).name.trim().length > 0 &&
+        typeof (item as { url?: unknown }).url === "string" &&
+        (item as { url: string }).url.trim().length > 0
+    )
+    .map((item) => {
+      const explicitCategory = typeof item.category === "string" ? item.category.trim() : "";
+      const category = explicitCategory || defaultCategory?.trim() || "";
+      return category
+        ? { name: item.name.trim(), url: item.url.trim(), category }
+        : { name: item.name.trim(), url: item.url.trim() };
+    });
+}
+
+function normalizeLinksData(parsed: unknown): LinkConfig[] {
+  if (Array.isArray(parsed)) {
+    return normalizeLinkItems(parsed);
+  }
+  if (parsed && typeof parsed === "object") {
+    const obj = parsed as Record<string, unknown>;
+    if (Array.isArray(obj.links)) {
+      return normalizeLinkItems(obj.links);
+    }
+    const grouped: LinkConfig[] = [];
+    for (const [category, items] of Object.entries(obj)) {
+      if (Array.isArray(items)) {
+        grouped.push(...normalizeLinkItems(items, category));
+      }
+    }
+    return grouped;
+  }
+  return [];
+}
+
+function parseLinks(value: string | undefined): LinkConfig[] {
   const raw = value?.trim();
   if (!raw) return [];
   try {
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter(
-        (item): item is { name: string; url: string; category?: unknown } =>
-          Boolean(item) &&
-          typeof item === "object" &&
-          typeof item.name === "string" &&
-          item.name.trim().length > 0 &&
-          typeof item.url === "string" &&
-          item.url.trim().length > 0
-      )
-      .map((item) => {
-        const category = typeof item.category === "string" ? item.category.trim() : "";
-        return category
-          ? { name: item.name.trim(), url: item.url.trim(), category }
-          : { name: item.name.trim(), url: item.url.trim() };
-      });
+    return normalizeLinksData(JSON.parse(raw));
   } catch {
     console.warn("[config] Invalid LINKS JSON; ignoring.");
     return [];
+  }
+}
+
+function loadLinksFile(filePath: string): LinkConfig[] | null {
+  try {
+    const raw = fs.readFileSync(filePath, "utf8");
+    if (!raw.trim()) return [];
+    return normalizeLinksData(Bun.YAML.parse(raw));
+  } catch (err) {
+    console.warn(`[config] Failed to load LINKS_FILE (${filePath}):`, err instanceof Error ? err.message : err);
+    return null;
   }
 }
 
@@ -102,6 +144,11 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     ? path.resolve(startDir, env.USERS_FILE.trim())
     : path.join(startDir, "users.yaml");
 
+  const linksFile = env.LINKS_FILE?.trim()
+    ? path.resolve(startDir, env.LINKS_FILE.trim())
+    : null;
+  const links = (linksFile ? loadLinksFile(linksFile) : null) ?? parseLinks(env.LINKS);
+
   return {
     port: parsePort(env.PORT, 8080),
     host: env.HOST?.trim() || "0.0.0.0",
@@ -130,7 +177,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     portalHost: env.PORTAL_HOST?.trim().replace(/\/+$/, "") || null,
     portalAdminClientId: env.PORTAL_ADMIN_CLIENT_ID?.trim() || null,
     portalAdminClientSecret: env.PORTAL_ADMIN_CLIENT_SECRET?.trim() || null,
-    links: parseLinks(env.LINKS),
+    links,
+    linksFile,
     usersFile,
     dataDir: env.DATA_DIR ? path.resolve(env.DATA_DIR) : path.join(baseDir, "data"),
     configDir: path.join(baseDir, "config"),

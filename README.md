@@ -31,7 +31,7 @@ sudo systemctl restart xrdp xrdp-sesman
 ### 2. Optional `.env`
 
 ```bash
-cp .env.example .env
+cp sample.env .env
 ```
 
 ```env

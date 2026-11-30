@@ -237,19 +237,30 @@ function setStandaloneDrawerOpen(open) {
   el.standaloneDrawerToggle.setAttribute("aria-expanded", String(open));
 }
 
-function createLinkCard(item) {
+function createLinkRow(item) {
   const a = document.createElement("a");
-  a.className = "link-card";
+  a.className = "link-row";
   a.href = item.url;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
 
-  const top = document.createElement("div");
-  top.className = "link-card-top";
+  const info = document.createElement("div");
+  info.className = "link-row-info";
 
   const title = document.createElement("span");
-  title.className = "link-card-title";
+  title.className = "link-row-title";
   title.textContent = item.name;
+
+  const urlEl = document.createElement("span");
+  urlEl.className = "link-row-url";
+  try {
+    const parsed = new URL(item.url);
+    urlEl.textContent = `${parsed.host}${parsed.pathname === "/" ? "" : parsed.pathname}`;
+  } catch {
+    urlEl.textContent = item.url;
+  }
+
+  info.append(title, urlEl);
 
   const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   icon.setAttribute("viewBox", "0 0 24 24");
@@ -261,7 +272,7 @@ function createLinkCard(item) {
   icon.setAttribute("stroke-linecap", "round");
   icon.setAttribute("stroke-linejoin", "round");
   icon.setAttribute("aria-hidden", "true");
-  icon.classList.add("link-card-icon");
+  icon.classList.add("link-row-icon");
   const path1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path1.setAttribute("d", "M15 3h6v6");
   const path2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -270,18 +281,7 @@ function createLinkCard(item) {
   path3.setAttribute("d", "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6");
   icon.append(path1, path2, path3);
 
-  top.append(title, icon);
-
-  const urlEl = document.createElement("span");
-  urlEl.className = "link-card-url";
-  try {
-    const parsed = new URL(item.url);
-    urlEl.textContent = `${parsed.host}${parsed.pathname === "/" ? "" : parsed.pathname}`;
-  } catch {
-    urlEl.textContent = item.url;
-  }
-
-  a.append(top, urlEl);
+  a.append(info, icon);
   return a;
 }
 
@@ -329,12 +329,12 @@ function renderLinksDialog(links) {
     box.className = "links-section-box";
 
     const list = document.createElement("ul");
-    list.className = "links-grid";
+    list.className = "links-list";
 
     for (const item of items) {
       const li = document.createElement("li");
-      li.className = "links-grid-item";
-      li.append(createLinkCard(item));
+      li.className = "links-list-item";
+      li.append(createLinkRow(item));
       list.append(li);
     }
 

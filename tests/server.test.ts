@@ -289,6 +289,15 @@ describe("Apigee AI Journeys — GCP IAP / ?user= Auth, users.yaml Auto-Provisio
         { name: "Apigee Proxies", url: "https://console.cloud.google.com/apigee/proxies", category: "Apigee Console" },
         { name: "Apigee Analytics", url: "https://console.cloud.google.com/apigee/analytics" },
       ]);
+
+      // Verify LINKS_FILE loads grouped YAML links (sample.links.yaml)
+      const yamlLinksConfig = loadConfig({ LINKS_FILE: "sample.links.yaml" });
+      expect(yamlLinksConfig.links).toEqual([
+        { name: "Apigee Proxies", url: "https://console.cloud.google.com/apigee/proxies", category: "Apigee Console" },
+        { name: "Apigee Analytics", url: "https://console.cloud.google.com/apigee/analytics/overview", category: "Apigee Console" },
+        { name: "Apigee Monitoring", url: "https://console.cloud.google.com/apigee/monitoring", category: "Apigee Console" },
+        { name: "Apigee Hub Catalog", url: "https://console.cloud.google.com/apigee/apihub/catalog", category: "API Hub" },
+      ]);
     } finally {
       app.config.portalHost = prevPortal;
       app.config.links = prevLinks;
