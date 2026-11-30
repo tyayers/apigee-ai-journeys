@@ -237,6 +237,54 @@ function setStandaloneDrawerOpen(open) {
   el.standaloneDrawerToggle.setAttribute("aria-expanded", String(open));
 }
 
+function createLinkCard(item) {
+  const a = document.createElement("a");
+  a.className = "link-card";
+  a.href = item.url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+
+  const top = document.createElement("div");
+  top.className = "link-card-top";
+
+  const title = document.createElement("span");
+  title.className = "link-card-title";
+  title.textContent = item.name;
+
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("width", "16");
+  icon.setAttribute("height", "16");
+  icon.setAttribute("fill", "none");
+  icon.setAttribute("stroke", "currentColor");
+  icon.setAttribute("stroke-width", "1.75");
+  icon.setAttribute("stroke-linecap", "round");
+  icon.setAttribute("stroke-linejoin", "round");
+  icon.setAttribute("aria-hidden", "true");
+  icon.classList.add("link-card-icon");
+  const path1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path1.setAttribute("d", "M15 3h6v6");
+  const path2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path2.setAttribute("d", "M10 14 21 3");
+  const path3 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path3.setAttribute("d", "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6");
+  icon.append(path1, path2, path3);
+
+  top.append(title, icon);
+
+  const urlEl = document.createElement("span");
+  urlEl.className = "link-card-url";
+  try {
+    const parsed = new URL(item.url);
+    urlEl.textContent = `${parsed.host}${parsed.pathname === "/" ? "" : parsed.pathname}`;
+  } catch {
+    urlEl.textContent = item.url;
+  }
+
+  a.append(top, urlEl);
+  return a;
+}
+
 function renderLinksDialog(links) {
   if (!el.linksGrid) return;
   el.linksGrid.replaceChildren();
@@ -250,52 +298,49 @@ function renderLinksDialog(links) {
   }
   if (el.linksEmptyNote) el.linksEmptyNote.hidden = true;
 
+  const grouped = new Map();
   for (const item of validLinks) {
-    const a = document.createElement("a");
-    a.className = "link-card";
-    a.href = item.url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
+    const category =
+      typeof item.category === "string" && item.category.trim().length > 0
+        ? item.category.trim()
+        : "General";
+    let bucket = grouped.get(category);
+    if (!bucket) {
+      bucket = [];
+      grouped.set(category, bucket);
+    }
+    bucket.push(item);
+  }
 
-    const top = document.createElement("div");
-    top.className = "link-card-top";
+  let sectionIndex = 0;
+  for (const [category, items] of grouped) {
+    const headingId = `links-section-heading-${sectionIndex++}`;
 
-    const title = document.createElement("span");
-    title.className = "link-card-title";
-    title.textContent = item.name;
+    const section = document.createElement("section");
+    section.className = "links-section";
+    section.setAttribute("aria-labelledby", headingId);
 
-    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    icon.setAttribute("viewBox", "0 0 24 24");
-    icon.setAttribute("width", "16");
-    icon.setAttribute("height", "16");
-    icon.setAttribute("fill", "none");
-    icon.setAttribute("stroke", "currentColor");
-    icon.setAttribute("stroke-width", "1.75");
-    icon.setAttribute("stroke-linecap", "round");
-    icon.setAttribute("stroke-linejoin", "round");
-    icon.setAttribute("aria-hidden", "true");
-    icon.classList.add("link-card-icon");
-    const path1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path1.setAttribute("d", "M15 3h6v6");
-    const path2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path2.setAttribute("d", "M10 14 21 3");
-    const path3 = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path3.setAttribute("d", "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6");
-    icon.append(path1, path2, path3);
+    const heading = document.createElement("h3");
+    heading.id = headingId;
+    heading.className = "links-section-title";
+    heading.textContent = category;
 
-    top.append(title, icon);
+    const box = document.createElement("div");
+    box.className = "links-section-box";
 
-    const urlEl = document.createElement("span");
-    urlEl.className = "link-card-url";
-    try {
-      const parsed = new URL(item.url);
-      urlEl.textContent = `${parsed.host}${parsed.pathname === "/" ? "" : parsed.pathname}`;
-    } catch {
-      urlEl.textContent = item.url;
+    const list = document.createElement("ul");
+    list.className = "links-grid";
+
+    for (const item of items) {
+      const li = document.createElement("li");
+      li.className = "links-grid-item";
+      li.append(createLinkCard(item));
+      list.append(li);
     }
 
-    a.append(top, urlEl);
-    el.linksGrid.append(a);
+    box.append(list);
+    section.append(heading, box);
+    el.linksGrid.append(section);
   }
 }
 

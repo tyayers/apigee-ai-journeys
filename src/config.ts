@@ -23,7 +23,7 @@ export interface AppConfig {
   portalHost: string | null;
   portalAdminClientId: string | null;
   portalAdminClientSecret: string | null;
-  links: Array<{ name: string; url: string }>;
+  links: Array<{ name: string; url: string; category?: string }>;
   usersFile: string;
   dataDir: string;
   configDir: string;
@@ -41,7 +41,7 @@ function parsePort(value: string | undefined, fallback: number): number {
   return Number.isInteger(n) && n > 0 && n <= 65535 ? n : fallback;
 }
 
-function parseLinks(value: string | undefined): Array<{ name: string; url: string }> {
+function parseLinks(value: string | undefined): Array<{ name: string; url: string; category?: string }> {
   const raw = value?.trim();
   if (!raw) return [];
   try {
@@ -49,7 +49,7 @@ function parseLinks(value: string | undefined): Array<{ name: string; url: strin
     if (!Array.isArray(parsed)) return [];
     return parsed
       .filter(
-        (item): item is { name: string; url: string } =>
+        (item): item is { name: string; url: string; category?: unknown } =>
           Boolean(item) &&
           typeof item === "object" &&
           typeof item.name === "string" &&
@@ -57,7 +57,12 @@ function parseLinks(value: string | undefined): Array<{ name: string; url: strin
           typeof item.url === "string" &&
           item.url.trim().length > 0
       )
-      .map((item) => ({ name: item.name.trim(), url: item.url.trim() }));
+      .map((item) => {
+        const category = typeof item.category === "string" ? item.category.trim() : "";
+        return category
+          ? { name: item.name.trim(), url: item.url.trim(), category }
+          : { name: item.name.trim(), url: item.url.trim() };
+      });
   } catch {
     console.warn("[config] Invalid LINKS JSON; ignoring.");
     return [];

@@ -913,11 +913,46 @@ input:invalid:user-invalid {
   overflow-y: auto;
 }
 
+.links-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.links-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.links-section-title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.links-section-box {
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
 .links-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.875rem;
   align-content: start;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.links-grid-item {
+  display: flex;
 }
 
 .link-card {
@@ -925,10 +960,11 @@ input:invalid:user-invalid {
   flex-direction: column;
   justify-content: space-between;
   gap: 0.75rem;
+  width: 100%;
   padding: 1.15rem 1.25rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--elevated);
   color: var(--text-primary);
   text-decoration: none;
   transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
