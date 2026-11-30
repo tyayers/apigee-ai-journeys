@@ -285,27 +285,62 @@ describe("Apigee AI Journeys — GCP IAP / ?user= Auth, users.yaml Auto-Provisio
 
       app.config.links = loadConfig({
         LINKS: JSON.stringify([
-          { name: "Apigee Proxies", url: "https://console.cloud.google.com/apigee/proxies", category: "Apigee Console" },
-          { name: "Apigee Analytics", url: "https://console.cloud.google.com/apigee/analytics", category: "  " },
+          {
+            name: "Apigee Proxies",
+            url: "https://console.cloud.google.com/apigee/proxies",
+            category: "Apigee Console",
+            description: "Manage proxies",
+          },
+          {
+            name: "Apigee Analytics",
+            url: "https://console.cloud.google.com/apigee/analytics",
+            category: "  ",
+            description: "  ",
+          },
         ]),
       }).links;
 
       const linksRes = await fetch(`${baseUrl}/api/me`, { headers: iapHeaders });
       const linksData = (await linksRes.json()) as {
-        links: Array<{ name: string; url: string; category?: string }>;
+        links: Array<{ name: string; url: string; category?: string; description?: string }>;
       };
       expect(linksData.links).toEqual([
-        { name: "Apigee Proxies", url: "https://console.cloud.google.com/apigee/proxies", category: "Apigee Console" },
+        {
+          name: "Apigee Proxies",
+          url: "https://console.cloud.google.com/apigee/proxies",
+          category: "Apigee Console",
+          description: "Manage proxies",
+        },
         { name: "Apigee Analytics", url: "https://console.cloud.google.com/apigee/analytics" },
       ]);
 
       // Verify LINKS_FILE loads grouped YAML links (sample.links.yaml)
       const yamlLinksConfig = loadConfig({ LINKS_FILE: "sample.links.yaml" });
       expect(yamlLinksConfig.links).toEqual([
-        { name: "Apigee Proxies", url: "https://console.cloud.google.com/apigee/proxies", category: "Apigee Console" },
-        { name: "Apigee Analytics", url: "https://console.cloud.google.com/apigee/analytics/overview", category: "Apigee Console" },
-        { name: "Apigee Monitoring", url: "https://console.cloud.google.com/apigee/monitoring", category: "Apigee Console" },
-        { name: "Apigee Hub Catalog", url: "https://console.cloud.google.com/apigee/apihub/catalog", category: "API Hub" },
+        {
+          name: "Apigee Proxies",
+          url: "https://console.cloud.google.com/apigee/proxies",
+          category: "Apigee Console",
+          description: "Manage and deploy API and AI gateway proxies",
+        },
+        {
+          name: "Apigee Analytics",
+          url: "https://console.cloud.google.com/apigee/analytics/overview",
+          category: "Apigee Console",
+          description: "Inspect API traffic, latency, and token usage metrics",
+        },
+        {
+          name: "Apigee Monitoring",
+          url: "https://console.cloud.google.com/apigee/monitoring",
+          category: "Apigee Console",
+          description: "View real-time proxy health, errors, and alerts",
+        },
+        {
+          name: "Apigee Hub Catalog",
+          url: "https://console.cloud.google.com/apigee/apihub/catalog",
+          category: "API Hub",
+          description: "Browse registered APIs, specs, and deployment metadata",
+        },
       ]);
     } finally {
       app.config.portalHost = prevPortal;

@@ -1008,11 +1008,11 @@ input:invalid:user-invalid {
   color: var(--text-secondary);
 }
 
-.link-row-url {
-  font-size: 0.78rem;
+.link-row-desc {
+  font-size: 0.8125rem;
   color: var(--text-secondary);
-  word-break: break-all;
-  line-height: 1.35;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
 }
 
 .links-empty-note {

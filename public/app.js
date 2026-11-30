@@ -251,16 +251,21 @@ function createLinkRow(item) {
   title.className = "link-row-title";
   title.textContent = item.name;
 
-  const urlEl = document.createElement("span");
-  urlEl.className = "link-row-url";
-  try {
-    const parsed = new URL(item.url);
-    urlEl.textContent = `${parsed.host}${parsed.pathname === "/" ? "" : parsed.pathname}`;
-  } catch {
-    urlEl.textContent = item.url;
+  const descEl = document.createElement("span");
+  descEl.className = "link-row-desc";
+  const description = typeof item.description === "string" ? item.description.trim() : "";
+  if (description) {
+    descEl.textContent = description;
+  } else {
+    try {
+      const parsed = new URL(item.url);
+      descEl.textContent = `${parsed.host}${parsed.pathname === "/" ? "" : parsed.pathname}`;
+    } catch {
+      descEl.textContent = item.url;
+    }
   }
 
-  info.append(title, urlEl);
+  info.append(title, descEl);
 
   const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   icon.setAttribute("viewBox", "0 0 24 24");

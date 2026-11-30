@@ -6,6 +6,7 @@ export interface LinkConfig {
   name: string;
   url: string;
   category?: string;
+  description?: string;
 }
 
 export interface AppConfig {
@@ -52,7 +53,7 @@ function parsePort(value: string | undefined, fallback: number): number {
 function normalizeLinkItems(items: unknown[], defaultCategory?: string): LinkConfig[] {
   return items
     .filter(
-      (item): item is { name: string; url: string; category?: unknown } =>
+      (item): item is { name: string; url: string; category?: unknown; description?: unknown } =>
         Boolean(item) &&
         typeof item === "object" &&
         typeof (item as { name?: unknown }).name === "string" &&
@@ -63,9 +64,11 @@ function normalizeLinkItems(items: unknown[], defaultCategory?: string): LinkCon
     .map((item) => {
       const explicitCategory = typeof item.category === "string" ? item.category.trim() : "";
       const category = explicitCategory || defaultCategory?.trim() || "";
-      return category
-        ? { name: item.name.trim(), url: item.url.trim(), category }
-        : { name: item.name.trim(), url: item.url.trim() };
+      const description = typeof item.description === "string" ? item.description.trim() : "";
+      const link: LinkConfig = { name: item.name.trim(), url: item.url.trim() };
+      if (category) link.category = category;
+      if (description) link.description = description;
+      return link;
     });
 }
 

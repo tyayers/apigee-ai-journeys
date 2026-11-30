@@ -315,6 +315,7 @@
     }
     .status.ok { color: var(--success); }
     .status.err { color: var(--danger); }
+    .status.muted { color: var(--muted); }
     .auth-banner {
       padding: 0.75rem 1rem;
       border-radius: 6px;
@@ -675,7 +676,7 @@
       <h1>Apigee AI Gateway Tester</h1>
     </div>
     <div class="header-actions">
-      <span id="authStatus" class="status" aria-live="polite">✕ No Access Token</span>
+      <span id="authStatus" class="status muted" aria-live="polite">✕ No Access Token</span>
       <button id="copyTokenBtn" type="button" hidden>Copy Access Token</button>
       <button id="signOutBtn" type="button" hidden>Clear Token</button>
       <select id="themeSelect" aria-label="Color theme" style="width: auto; padding: 0.4rem 0.65rem;">
@@ -1559,7 +1560,7 @@ claude -p "Summarize recent changes"</pre>
         tokenClaims.textContent = claims ? JSON.stringify(claims, null, 2) : activeToken;
       } else {
         authStatus.textContent = "✕ No Access Token";
-        authStatus.className = "status err";
+        authStatus.className = "status muted";
         copyTokenBtn.hidden = true;
         signOutBtn.hidden = true;
         tokenSection.hidden = true;

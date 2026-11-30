@@ -4,11 +4,15 @@
 Apigee Console:
   - name: Apigee Proxies
     url: https://console.cloud.google.com/apigee/proxies
+    description: Manage and deploy API and AI gateway proxies
   - name: Apigee Analytics
     url: https://console.cloud.google.com/apigee/analytics/overview
+    description: Inspect API traffic, latency, and token usage metrics
   - name: Apigee Monitoring
     url: https://console.cloud.google.com/apigee/monitoring
+    description: View real-time proxy health, errors, and alerts
 
 API Hub:
   - name: Apigee Hub Catalog
     url: https://console.cloud.google.com/apigee/apihub/catalog
+    description: Browse registered APIs, specs, and deployment metadata
