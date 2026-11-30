@@ -908,9 +908,25 @@ input:invalid:user-invalid {
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  padding: 1.75rem 2rem;
+  padding: 0;
+  overflow: clip;
+}
+
+.modal-inner-full > .modal-header {
+  flex-shrink: 0;
+  margin-block-end: 0;
+  padding: 1.5rem 2rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--elevated);
+}
+
+.modal-body-full {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 1.5rem 2rem 1.75rem;
 }
 
 .links-sections {
