@@ -252,12 +252,12 @@ export function createAppServer(
                 username: resolved.session.username,
               },
               keepSessionsRunning: config.keepSessionsRunning,
-              links: [
-                ...(config.portalHost
-                  ? [{ name: "Apigee AI Portal", url: `${config.portalHost}/portal` }]
-                  : []),
-                ...config.links,
-              ],
+              links:
+                config.links.length > 0
+                  ? config.links
+                  : config.portalHost
+                    ? [{ name: "Apigee AI Portal", url: `${config.portalHost}/portal` }]
+                    : [],
               demos: DEMO_CATALOG,
               metrics,
             },

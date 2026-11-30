@@ -269,23 +269,32 @@ describe("Apigee AI Journeys — GCP IAP / ?user= Auth, users.yaml Auto-Provisio
     expect(iapMe.user.username).toBe("alice_smith");
     expect(Array.isArray(iapMe.links)).toBe(true);
 
-    // Verify /api/me returns configured links (including optional category)
+    // Verify /api/me returns default portal link only when no custom links are configured
     const prevPortal = app.config.portalHost;
     const prevLinks = app.config.links;
     app.config.portalHost = "https://portal.example.com";
-    app.config.links = loadConfig({
-      LINKS: JSON.stringify([
-        { name: "Apigee Proxies", url: "https://console.cloud.google.com/apigee/proxies", category: "Apigee Console" },
-        { name: "Apigee Analytics", url: "https://console.cloud.google.com/apigee/analytics", category: "  " },
-      ]),
-    }).links;
+    app.config.links = [];
     try {
+      const defaultLinksRes = await fetch(`${baseUrl}/api/me`, { headers: iapHeaders });
+      const defaultLinksData = (await defaultLinksRes.json()) as {
+        links: Array<{ name: string; url: string; category?: string }>;
+      };
+      expect(defaultLinksData.links).toEqual([
+        { name: "Apigee AI Portal", url: "https://portal.example.com/portal" },
+      ]);
+
+      app.config.links = loadConfig({
+        LINKS: JSON.stringify([
+          { name: "Apigee Proxies", url: "https://console.cloud.google.com/apigee/proxies", category: "Apigee Console" },
+          { name: "Apigee Analytics", url: "https://console.cloud.google.com/apigee/analytics", category: "  " },
+        ]),
+      }).links;
+
       const linksRes = await fetch(`${baseUrl}/api/me`, { headers: iapHeaders });
       const linksData = (await linksRes.json()) as {
         links: Array<{ name: string; url: string; category?: string }>;
       };
       expect(linksData.links).toEqual([
-        { name: "Apigee AI Portal", url: "https://portal.example.com/portal" },
         { name: "Apigee Proxies", url: "https://console.cloud.google.com/apigee/proxies", category: "Apigee Console" },
         { name: "Apigee Analytics", url: "https://console.cloud.google.com/apigee/analytics" },
       ]);
